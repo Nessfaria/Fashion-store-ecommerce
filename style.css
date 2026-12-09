@@ -365,3 +365,52 @@ body {
   background-color: #f4f4f4;
   border-radius: 4px;
 }
+
+/* Catalog search and sort controls */
+.catalog-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.search-input,
+.sort-select {
+  padding:10px 14px;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  background-color: #fff;
+  color: #1a1a1a;
+}
+
+.search-input {
+  width: 260px;
+  max-width: 100%;
+}
+
+.search-input:focus,
+.sort-select:focus {
+  outline: none;
+  border-color: #1a1a1a;
+}
+
+/* Fix search input width and select dropdown appearance */
+.catalog-controls .search-input {
+  width: 260px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.catalog-controls .sort-select {
+  width: auto;
+  min-width: auto 190px;
+  height: auto;
+  appearance: auto;
+  -webkit-appearance: menulist;
+  box-sizing: border-box;
+}
+
+

@@ -40,6 +40,23 @@
   <main id="new-arrivals" class="showcase">
     <h2>Weekly Highlights</h2>
 
+    <!-- Search and sort controls-->
+     <div class="catalog-controls">
+      <input
+      type="search"
+      id="search-input"
+      class="Search pieces..."
+      aria-labels="Search products"
+     />
+
+     <select id="sort-select" class="sort-select" aria-label="Sort products">
+      <option value="default">Sort by: Featured</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="name-asc">Name: A to Z</option>
+      </select>
+      </div>
+
     <!-- Empty grid: JavaScript renders products here -->
     <div class="product-grid" id="product-grid"></div>
   </main>

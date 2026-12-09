@@ -39,7 +39,8 @@ const DEFAULT_PRODUCTS = [
 ];
 
 let activeCategory = "all";
-
+let searchQuery="";
+let sortOption="default";
 let products = (JSON.parse(localStorage.getItem("izieProducts")) || DEFAULT_PRODUCTS).map(
   (item, index) => ({
     ...item,
@@ -48,6 +49,8 @@ let products = (JSON.parse(localStorage.getItem("izieProducts")) || DEFAULT_PROD
 );
 
 // 3. DOM Elements
+const searchInput = document.querySelector("#search-input");
+const sortSelect = document.querySelector("#sort-select");
 const bagCounter = document.querySelector(".bag-button");
 const bagDrawer = document.querySelector("#bag-drawer");
 const bagOverlay = document.querySelector("#bag-overlay");
@@ -228,13 +231,28 @@ function renderProducts() {
   if (!productGrid) return;
   productGrid.innerHTML = "";
 
-  const visibleProducts =
-    activeCategory === "all"
-      ? products
-      : products.filter((product) => product.category === activeCategory);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredProducts = products.filter((product) => {
+    const matchesCategory =
+      activeCategory === "all" || product.category === activeCategory;
+    const matchesSearch = product.name.toLowerCase().includes(normalizedQuery);
+    return matchesCategory && matchesSearch;
+  });
+
+  const visibleProducts = [...filteredProducts];
+
+  if (sortOption === "price-asc") {
+    visibleProducts.sort((a, b) => a.price - b.price);
+  } else if (sortOption === "price-desc") {
+    visibleProducts.sort((a, b) => b.price - a.price);
+  } else if (sortOption === "name-asc") {
+    visibleProducts.sort((a, b) => a.name.localeCompare(b.name));
+  }
 
   if (visibleProducts.length === 0) {
-    productGrid.innerHTML = '<p class="empty-filter-msg">No pieces in this category yet.</p>';
+    productGrid.innerHTML =
+      '<p class="empty-filter-msg">No matching pieces found.</p>';
     return;
   }
 
@@ -285,7 +303,6 @@ function renderProducts() {
     productGrid.appendChild(card);
   });
 }
-
 // 8. Render Admin Panel rows to edit name and price
 function renderAdminPanel() {
   if (!adminProductList) return;
@@ -335,6 +352,20 @@ function renderAdminPanel() {
 }
 
 // 9. Events
+if (searchInput) {
+  searchInput.addEventListener("input", (event) => {
+    searchQuery = event.target.value;
+    renderProducts();
+  });
+}
+
+if (sortSelect) {
+  sortSelect.addEventListener("change", (event) => {
+    sortOption = event.target.value;
+    renderProducts();
+  });
+}
+
 if (bagCounter) {
   bagCounter.addEventListener("click", () => {
     renderBagDrawer();
