@@ -16,7 +16,7 @@
   <header class="header">
     <h1 class="logo">Izie Closet</h1>
 
-  <nav class="navbar">
+    <nav class="navbar">
       <ul>
         <li><a href="#new-arrivals" data-filter="all">New Arrivals</a></li>
         <li><a href="#clothing" data-filter="clothing">Clothing</a></li>
@@ -25,7 +25,6 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
-    
 
     <button type="button" class="bag-button">bag (0)</button>
   </header>
@@ -87,7 +86,7 @@
   <aside class="bag-drawer" id="bag-drawer" aria-hidden="true">
     <div class="bag-drawer-header">
       <h2>Your Bag</h2>
-      <button type="button" class="close-bag-btn" id="close-bag-btn">&times;</button>
+      <button type="button" class="close-bag-btn" id="close-bag-btn" aria-label="Close bag">&times;</button>
     </div>
 
     <div class="bag-items" id="bag-items">
@@ -100,8 +99,33 @@
         <strong id="bag-total-price">$0.00</strong>
       </div>
       <button type="button" class="clear-bag-btn" id="clear-bag-btn">Empty Bag</button>
+      <button type="button" id="checkout-btn" class="checkout-btn">Checkout</button>
     </div>
   </aside>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="checkout-modal" hidden>
+    <div class="checkout-box">
+      <button type="button" id="close-checkout-btn" aria-label="Close checkout">&times;</button>
+      <h2>Checkout Summary</h2>
+      <p id="checkout-total-text"></p>
+
+      <form id="checkout-form">
+        <label for="customer-name">Full name</label>
+        <input type="text" id="customer-name" name="customerName" required />
+
+        <label for="customer-email">Email</label>
+        <input type="email" id="customer-email" name="customerEmail" required />
+
+        <label for="shipping-address">Shipping address</label>
+        <input type="text" id="shipping-address" name="shippingAddress" required />
+
+        <button type="submit" class="confirm-order-btn">Confirm Order</button>
+      </form>
+
+      <div id="order-confirmation" class="order-confirmation" hidden></div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>

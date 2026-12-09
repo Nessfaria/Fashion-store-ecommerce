@@ -284,3 +284,84 @@ body {
   margin: 0 auto 48px;
   padding: 0 24px;
 }
+
+/* Checkout button and modal */
+.checkout-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: none;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.checkout-btn:hover {
+  background-color: #333333;
+}
+
+.checkout-modal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.checkout-modal[hidden],
+.order-confirmation[hidden] {
+  display: none;
+}
+
+.checkout-box {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background-color: #ffffff;
+  color: #111111;
+  padding: 24px;
+  border-radius: 6px;
+}
+
+#close-checkout-btn {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  border: none;
+  background: transparent;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+#checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+#checkout-form input {
+  padding: 8px 10px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+}
+
+.confirm-order-btn {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: none;
+  background-color: #111111;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.order-confirmation {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #f4f4f4;
+  border-radius: 4px;
+}

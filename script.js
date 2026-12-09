@@ -40,7 +40,6 @@ const DEFAULT_PRODUCTS = [
 
 let activeCategory = "all";
 
-
 let products = (JSON.parse(localStorage.getItem("izieProducts")) || DEFAULT_PRODUCTS).map(
   (item, index) => ({
     ...item,
@@ -57,6 +56,13 @@ const bagItemsContainer = document.querySelector("#bag-items");
 const bagTotalPriceEl = document.querySelector("#bag-total-price");
 const clearBagBtn = document.querySelector("#clear-bag-btn");
 
+const checkoutBtn = document.querySelector("#checkout-btn");
+const checkoutModal = document.querySelector("#checkout-modal");
+const closeCheckoutBtn = document.querySelector("#close-checkout-btn");
+const checkoutTotalText = document.querySelector("#checkout-total-text");
+const checkoutForm = document.querySelector("#checkout-form");
+const orderConfirmation = document.querySelector("#order-confirmation");
+
 const productGrid = document.querySelector("#product-grid");
 const adminToggleBtn = document.querySelector("#admin-toggle-btn");
 const adminPanel = document.querySelector("#admin-panel");
@@ -67,6 +73,10 @@ const filterLinks = document.querySelectorAll(".navbar a[data-filter]");
 // 4. Helper functions
 function getTotalQuantity() {
   return bagItems.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function getBagTotal() {
+  return bagItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 }
 
 function updateBagUI() {
@@ -87,6 +97,38 @@ function saveProducts() {
 
 function formatPrice(value) {
   return `$${value.toFixed(2)}`;
+}
+
+// Open checkout modal and reset form/confirmation state
+function openCheckoutModal() {
+  if (!checkoutModal) return;
+
+  if (bagItems.length === 0) {
+    alert("Your bag is empty. Add items before checking out.");
+    return;
+  }
+
+  if (checkoutTotalText) {
+    checkoutTotalText.textContent = `Total to pay (simulated): ${formatPrice(getBagTotal())}`;
+  }
+
+  if (checkoutForm) {
+    checkoutForm.reset();
+    checkoutForm.removeAttribute("hidden");
+  }
+
+  if (orderConfirmation) {
+    orderConfirmation.setAttribute("hidden", "");
+    orderConfirmation.textContent = "";
+  }
+
+  checkoutModal.removeAttribute("hidden");
+}
+
+// Close checkout modal
+function closeCheckoutModal() {
+  if (!checkoutModal) return;
+  checkoutModal.setAttribute("hidden", "");
 }
 
 // 5. Bag drawer open/close
@@ -311,6 +353,7 @@ if (bagOverlay) {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeBagDrawer();
+    closeCheckoutModal();
   }
 });
 
@@ -323,6 +366,54 @@ if (clearBagBtn) {
         saveBagState();
         renderBagDrawer();
       }
+    }
+  });
+}
+
+// Open checkout modal from bag drawer
+if (checkoutBtn) {
+  checkoutBtn.addEventListener("click", () => {
+    checkoutBtn.blur();
+    closeBagDrawer();
+    openCheckoutModal();
+  });
+}
+
+// Close checkout modal via X button
+if (closeCheckoutBtn) {
+  closeCheckoutBtn.addEventListener("click", closeCheckoutModal);
+}
+
+// Close checkout modal when clicking outside the box
+if (checkoutModal) {
+  checkoutModal.addEventListener("click", (event) => {
+    if (event.target === checkoutModal) {
+      closeCheckoutModal();
+    }
+  });
+}
+
+// Handle simulated checkout submission and clear bag
+if (checkoutForm) {
+  checkoutForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const nameInput = document.querySelector("#customer-name");
+    const customerName = nameInput ? nameInput.value.trim() : "Customer";
+
+    // Clear bag and persist empty state in localStorage
+    bagItems = [];
+    saveBagState();
+    renderBagDrawer();
+
+    checkoutForm.setAttribute("hidden", "");
+
+    if (orderConfirmation) {
+      orderConfirmation.innerHTML = `
+        <strong>Order confirmed!</strong>
+        <p>Thank you, ${customerName}. This is a simulated checkout for Izie Closet and your bag is now empty.</p>
+      `;
+      orderConfirmation.removeAttribute("hidden");
     }
   });
 }
