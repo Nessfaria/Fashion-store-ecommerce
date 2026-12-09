@@ -16,15 +16,16 @@
   <header class="header">
     <h1 class="logo">Izie Closet</h1>
 
-    <nav class="navbar">
+  <nav class="navbar">
       <ul>
-        <li><a href="#new-arrivals">New Arrivals</a></li>
-        <li><a href="#dresses">Clothing</a></li>
-        <li><a href="#accessories">Accessories</a></li>
-        <li><a href="#sale">Sale</a></li>
+        <li><a href="#new-arrivals" data-filter="all">New Arrivals</a></li>
+        <li><a href="#clothing" data-filter="clothing">Clothing</a></li>
+        <li><a href="#accessories" data-filter="accessories">Accessories</a></li>
+        <li><a href="#sale" data-filter="sale">Sale</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    
 
     <button type="button" class="bag-button">bag (0)</button>
   </header>
@@ -40,26 +41,24 @@
   <main id="new-arrivals" class="showcase">
     <h2>Weekly Highlights</h2>
 
-    <div class="product-grid">
-      <!-- Product 1 -->
-      <article class="product-card">
-        <img src="https://via.placeholder.com/300x400" alt="Linen Midi Dress">
-        <h3>Linen Midi Dress</h3>
-        <p class="price">$89.99</p>
-        <p class="installment">or 3x of $29.99</p>
-        <button type="button" class="add-to-bag-btn">Add to Bag</button>
-      </article>
-
-      <!-- Product 2 -->
-      <article class="product-card">
-        <img src="https://via.placeholder.com/300x400" alt="Knit Modal Top">
-        <h3>Knit Modal Top</h3>
-        <p class="price">$59.90</p>
-        <p class="installment">or 3x of $19.90</p>
-        <button type="button" class="add-to-bag-btn">Add to Bag</button>
-      </article>
-    </div>
+    <!-- Empty grid: JavaScript renders products here -->
+    <div class="product-grid" id="product-grid"></div>
   </main>
+
+  <!-- Admin Panel -->
+  <section class="admin-section" id="admin-section">
+    <button type="button" class="admin-toggle-btn" id="admin-toggle-btn">
+      Admin Panel
+    </button>
+
+    <div class="admin-panel" id="admin-panel" hidden>
+      <h2>Manage Products</h2>
+      <div class="admin-list" id="admin-product-list"></div>
+      <button type="button" class="reset-products-btn" id="reset-products-btn">
+        Reset Default Products
+      </button>
+    </div>
+  </section>
 
   <!-- 5. STORE BENEFITS -->
   <section class="benefits">

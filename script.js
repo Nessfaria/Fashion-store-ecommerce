@@ -1,18 +1,55 @@
-// 1. Load saved bag count from localStorage (or default to 0)
-let bagCount = Number(localStorage.getItem("izieBagCount")) || 0;
+// 1. Load saved bag items from localStorage
+let bagItems = JSON.parse(localStorage.getItem("izieBagItems")) || [];
+bagItems = bagItems.map((item) => ({
+  name: item.name,
+  price: Number(item.price) || 0,
+  quantity: item.quantity || 1,
+}));
 
+// 2. Default products with categories and active filter state
+const DEFAULT_PRODUCTS = [
+  {
+    id: 1,
+    name: "Linen Midi Dress",
+    price: 89.99,
+    category: "clothing",
+    image: "https://via.placeholder.com/300x400",
+  },
+  {
+    id: 2,
+    name: "Knit Modal Top",
+    price: 59.9,
+    category: "clothing",
+    image: "https://via.placeholder.com/300x400",
+  },
+  {
+    id: 3,
+    name: "Gold Hoop Earrings",
+    price: 29.9,
+    category: "accessories",
+    image: "https://via.placeholder.com/300x400",
+  },
+  {
+    id: 4,
+    name: "Satin Scarf",
+    price: 24.9,
+    category: "sale",
+    image: "https://via.placeholder.com/300x400",
+  },
+];
+
+let activeCategory = "all";
+
+
+let products = (JSON.parse(localStorage.getItem("izieProducts")) || DEFAULT_PRODUCTS).map(
+  (item, index) => ({
+    ...item,
+    category: item.category || DEFAULT_PRODUCTS[index % DEFAULT_PRODUCTS.length].category,
+  })
+);
+
+// 3. DOM Elements
 const bagCounter = document.querySelector(".bag-button");
-const addButtons = document.querySelectorAll(".add-to-bag-btn");
-
-function updateBagUI() {
-  if (bagCounter) {
-    bagCounter.textContent = `bag (${bagCount})`;
-  }
-}
-
-updateBagUI();
-
-// 2. Bag Drawer state, persistence, rendering, and open/close controls
 const bagDrawer = document.querySelector("#bag-drawer");
 const bagOverlay = document.querySelector("#bag-overlay");
 const closeBagBtn = document.querySelector("#close-bag-btn");
@@ -20,8 +57,39 @@ const bagItemsContainer = document.querySelector("#bag-items");
 const bagTotalPriceEl = document.querySelector("#bag-total-price");
 const clearBagBtn = document.querySelector("#clear-bag-btn");
 
-let bagItems = JSON.parse(localStorage.getItem("izieBagItems")) || [];
+const productGrid = document.querySelector("#product-grid");
+const adminToggleBtn = document.querySelector("#admin-toggle-btn");
+const adminPanel = document.querySelector("#admin-panel");
+const adminProductList = document.querySelector("#admin-product-list");
+const resetProductsBtn = document.querySelector("#reset-products-btn");
+const filterLinks = document.querySelectorAll(".navbar a[data-filter]");
 
+// 4. Helper functions
+function getTotalQuantity() {
+  return bagItems.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function updateBagUI() {
+  if (bagCounter) {
+    bagCounter.textContent = `bag (${getTotalQuantity()})`;
+  }
+}
+
+function saveBagState() {
+  localStorage.setItem("izieBagItems", JSON.stringify(bagItems));
+  localStorage.setItem("izieBagCount", getTotalQuantity());
+  updateBagUI();
+}
+
+function saveProducts() {
+  localStorage.setItem("izieProducts", JSON.stringify(products));
+}
+
+function formatPrice(value) {
+  return `$${value.toFixed(2)}`;
+}
+
+// 5. Bag drawer open/close
 function openBagDrawer() {
   if (bagDrawer && bagOverlay) {
     bagDrawer.classList.add("open");
@@ -38,17 +106,7 @@ function closeBagDrawer() {
   }
 }
 
-function saveBagItems() {
-  localStorage.setItem("izieBagItems", JSON.stringify(bagItems));
-  bagCount = bagItems.length;
-  localStorage.setItem("izieBagCount", bagCount);
-  updateBagUI();
-}
-
-function formatPrice(value) {
-  return `$${value.toFixed(2)}`;
-}
-
+// 6. Render bag items and quantity controls
 function renderBagDrawer() {
   if (!bagItemsContainer || !bagTotalPriceEl) return;
 
@@ -62,7 +120,8 @@ function renderBagDrawer() {
   let total = 0;
 
   bagItems.forEach((item, index) => {
-    total += item.price;
+    const itemSubtotal = item.price * item.quantity;
+    total += itemSubtotal;
 
     const itemRow = document.createElement("div");
     itemRow.classList.add("bag-item");
@@ -71,8 +130,38 @@ function renderBagDrawer() {
     const title = document.createElement("p");
     title.textContent = item.name;
     const price = document.createElement("span");
-    price.textContent = formatPrice(item.price);
+    price.textContent = `${formatPrice(item.price)} each`;
     info.append(title, price);
+
+    const controls = document.createElement("div");
+    controls.classList.add("qty-controls");
+
+    const decreaseBtn = document.createElement("button");
+    decreaseBtn.type = "button";
+    decreaseBtn.classList.add("qty-btn");
+    decreaseBtn.textContent = "-";
+    decreaseBtn.addEventListener("click", () => {
+      if (item.quantity > 1) {
+        item.quantity -= 1;
+      } else {
+        bagItems.splice(index, 1);
+      }
+      saveBagState();
+      renderBagDrawer();
+    });
+
+    const qtyText = document.createElement("span");
+    qtyText.textContent = item.quantity;
+
+    const increaseBtn = document.createElement("button");
+    increaseBtn.type = "button";
+    increaseBtn.classList.add("qty-btn");
+    increaseBtn.textContent = "+";
+    increaseBtn.addEventListener("click", () => {
+      item.quantity += 1;
+      saveBagState();
+      renderBagDrawer();
+    });
 
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
@@ -80,42 +169,130 @@ function renderBagDrawer() {
     removeBtn.textContent = "Remove";
     removeBtn.addEventListener("click", () => {
       bagItems.splice(index, 1);
-      saveBagItems();
+      saveBagState();
       renderBagDrawer();
     });
 
-    itemRow.append(info, removeBtn);
+    controls.append(decreaseBtn, qtyText, increaseBtn, removeBtn);
+    itemRow.append(info, controls);
     bagItemsContainer.appendChild(itemRow);
   });
 
   bagTotalPriceEl.textContent = formatPrice(total);
 }
 
-// 3. Add item details and update bag on "Add to Bag" click
-addButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    const card = button.closest(".product-card");
-    const titleEl = card ? card.querySelector(".product-title") : null;
-    const priceEl = card ? card.querySelector(".product-price") : null;
+// 7. Render filtered product cards in #product-grid
+function renderProducts() {
+  if (!productGrid) return;
+  productGrid.innerHTML = "";
 
-    const name = titleEl ? titleEl.textContent.trim() : "Piece";
-    const rawPrice = priceEl ? priceEl.textContent.replace(/[^0-9.]/g, "") : "0";
-    const price = parseFloat(rawPrice) || 0;
+  const visibleProducts =
+    activeCategory === "all"
+      ? products
+      : products.filter((product) => product.category === activeCategory);
 
-    bagItems.push({ name, price });
-    saveBagItems();
-    renderBagDrawer();
+  if (visibleProducts.length === 0) {
+    productGrid.innerHTML = '<p class="empty-filter-msg">No pieces in this category yet.</p>';
+    return;
+  }
 
-    const originalText = button.textContent;
-    button.textContent = "Added!";
+  visibleProducts.forEach((product) => {
+    const installmentValue = (product.price / 3).toFixed(2);
 
-    setTimeout(() => {
-      button.textContent = originalText;
-    }, 1000);
+    const card = document.createElement("article");
+    card.classList.add("product-card");
+
+    const img = document.createElement("img");
+    img.src = product.image;
+    img.alt = product.name;
+
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+
+    const priceEl = document.createElement("p");
+    priceEl.classList.add("price");
+    priceEl.textContent = formatPrice(product.price);
+
+    const installmentEl = document.createElement("p");
+    installmentEl.classList.add("installment");
+    installmentEl.textContent = `or 3x of $${installmentValue}`;
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.classList.add("add-to-bag-btn");
+    addBtn.textContent = "Add to Bag";
+
+    addBtn.addEventListener("click", () => {
+      const existingItem = bagItems.find((item) => item.name === product.name);
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        bagItems.push({ name: product.name, price: product.price, quantity: 1 });
+      }
+      saveBagState();
+      renderBagDrawer();
+
+      const originalText = addBtn.textContent;
+      addBtn.textContent = "Added!";
+      setTimeout(() => {
+        addBtn.textContent = originalText;
+      }, 1000);
+    });
+
+    card.append(img, title, priceEl, installmentEl, addBtn);
+    productGrid.appendChild(card);
   });
-});
+}
 
-// 4. Open and close Bag Drawer controls
+// 8. Render Admin Panel rows to edit name and price
+function renderAdminPanel() {
+  if (!adminProductList) return;
+  adminProductList.innerHTML = "";
+
+  products.forEach((product) => {
+    const row = document.createElement("div");
+    row.classList.add("admin-product-row");
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.value = product.name;
+    nameInput.setAttribute("aria-label", "Product name");
+
+    const priceInput = document.createElement("input");
+    priceInput.type = "number";
+    priceInput.step = "0.01";
+    priceInput.min = "0";
+    priceInput.value = product.price;
+    priceInput.setAttribute("aria-label", "Product price");
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.classList.add("save-product-btn");
+    saveBtn.textContent = "Save";
+
+    saveBtn.addEventListener("click", () => {
+      const updatedName = nameInput.value.trim();
+      const updatedPrice = parseFloat(priceInput.value);
+
+      if (!updatedName || Number.isNaN(updatedPrice) || updatedPrice < 0) {
+        alert("Please enter a valid name and price.");
+        return;
+      }
+
+      product.name = updatedName;
+      product.price = Number(updatedPrice.toFixed(2));
+
+      saveProducts();
+      renderProducts();
+      renderAdminPanel();
+    });
+
+    row.append(nameInput, priceInput, saveBtn);
+    adminProductList.appendChild(row);
+  });
+}
+
+// 9. Events
 if (bagCounter) {
   bagCounter.addEventListener("click", () => {
     renderBagDrawer();
@@ -137,19 +314,53 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// 5. Clear bag button inside drawer
 if (clearBagBtn) {
   clearBagBtn.addEventListener("click", () => {
     if (bagItems.length > 0) {
       const confirmClear = confirm("Do you want to empty your bag?");
       if (confirmClear) {
         bagItems = [];
-        saveBagItems();
+        saveBagState();
         renderBagDrawer();
       }
     }
   });
 }
 
-// Initial render on page load
+if (adminToggleBtn && adminPanel) {
+  adminToggleBtn.addEventListener("click", () => {
+    const isHidden = adminPanel.hasAttribute("hidden");
+    if (isHidden) {
+      adminPanel.removeAttribute("hidden");
+      renderAdminPanel();
+    } else {
+      adminPanel.setAttribute("hidden", "");
+    }
+  });
+}
+
+if (resetProductsBtn) {
+  resetProductsBtn.addEventListener("click", () => {
+    products = DEFAULT_PRODUCTS.map((item) => ({ ...item }));
+    saveProducts();
+    renderProducts();
+    renderAdminPanel();
+  });
+}
+
+filterLinks.forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    activeCategory = link.dataset.filter;
+
+    filterLinks.forEach((item) => item.classList.remove("active"));
+    link.classList.add("active");
+
+    renderProducts();
+  });
+});
+
+// 10. Initial render
+renderProducts();
+updateBagUI();
 renderBagDrawer();
