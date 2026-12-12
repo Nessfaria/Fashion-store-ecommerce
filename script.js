@@ -251,10 +251,39 @@ function renderProducts() {
   }
 
   if (visibleProducts.length === 0) {
-    productGrid.innerHTML =
-      '<p class="empty-filter-msg">No matching pieces found.</p>';
+    const emptyWrapper = document.createElement("div");
+    emptyWrapper.classList.add("empty-filter-state");
+
+    const emptyMsg = document.createElement("p");
+    emptyMsg.classList.add("empty-filter-msg");
+    emptyMsg.textContent = "no matching pieces found.";
+
+    const ClearFiltersBtn = document.createElement("button");
+    ClearFilterBtn.type = "button";
+    ClearFilterbtn.classList.add("clear-filters-btn");
+    ClearFilterBtn.textcontent = "Clear filters";
+
+    ClearFilterBtn.addEventListener("click", () => {
+      activeCategory = "all";
+      searchQuery = "";
+      sortOption = "default";
+
+      if (searchInput) searchInput.value = "";
+      if (sortSelect) sortSelect.value = "default";
+
+      filterLinks.forEach((link) => {
+        link.classList.toggle("active", link.dataset.filter === "all");
+      });
+
+      renderProducts()
+    });
+
+    emptyWrapper.append(emptyMsg, clearFilterBtn);
+    productGrid.appendChild(emptyWrapper);
     return;
+
   }
+    
 
   visibleProducts.forEach((product) => {
     const installmentValue = (product.price / 3).toFixed(2);

@@ -421,3 +421,29 @@ body {
   font-size: 1rem;
 }
 
+.empty-filters-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+}
+
+.empty-filter-state .empty-filter-msg {
+  padding: 0 0 14px;
+  margin: 0;
+}
+
+.clear-filters-btn {
+  padding: 9px 18px;
+  border: 1px solid #2b2623;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #2b2623;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0x2s ease;
+}
+
+.clear-filters-btn:hover {
+  background-color: #2b2623;
+  color: #ffffff;
+}
