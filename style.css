@@ -440,7 +440,7 @@ body {
   color: #2b2623;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0x2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .clear-filters-btn:hover {
