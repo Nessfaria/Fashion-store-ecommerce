@@ -413,4 +413,11 @@ body {
   box-sizing: border-box;
 }
 
+.empty-filter-msg {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 32px 16px;
+  color: #666666;
+  font-size: 1rem;
+}
 
